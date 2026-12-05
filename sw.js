@@ -1,12 +1,12 @@
 /* عامل الخدمة: بيخلّي التطبيق يفتح من غير نت.
    - الملفات اللي ليها رقم نسخة (?v=) والخطوط والأيقونات: من المحفوظ أولًا (ما بتتغيّرش من غير رقم جديد).
    - الصفحة نفسها: من الشبكة أولًا عشان التحديث يوصل فورًا، ولو الشبكة اتأخرت أو وقعت نرجع للمحفوظ. */
-var CACHE = 'reno-shell-v18';
-var SHELL = ['./', 'index.html', 'css/app.css?v=18', 'css/fonts.css?v=18',
+var CACHE = 'reno-shell-v19';
+var SHELL = ['./', 'index.html', 'css/app.css?v=19', 'css/fonts.css?v=19',
   'fonts/tajawal-arabic-400-normal.woff2', 'fonts/tajawal-arabic-500-normal.woff2', 'fonts/tajawal-arabic-700-normal.woff2', 'fonts/tajawal-arabic-800-normal.woff2',
   'fonts/tajawal-latin-400-normal.woff2', 'fonts/tajawal-latin-500-normal.woff2', 'fonts/tajawal-latin-700-normal.woff2', 'fonts/tajawal-latin-800-normal.woff2',
   'fonts/playfair-display-latin-700-normal.woff2',
-  'js/config.js?v=18', 'js/sample.js?v=18', 'js/icons.js?v=18', 'js/pages.js?v=18', 'js/sale.js?v=18', 'js/invoices.js?v=18', 'js/receipt.js?v=18', 'js/returns.js?v=18', 'js/day.js?v=18', 'js/track.js?v=18', 'js/customers.js?v=18', 'js/count.js?v=18', 'js/app.js?v=18', 'vendor/zxing.min.js?v=0.21.3', 'vendor/qrcode.js?v=1.5.2',
+  'js/config.js?v=19', 'js/sample.js?v=19', 'js/icons.js?v=19', 'js/pages.js?v=19', 'js/sale.js?v=19', 'js/invoices.js?v=19', 'js/receipt.js?v=19', 'js/returns.js?v=19', 'js/day.js?v=19', 'js/track.js?v=19', 'js/customers.js?v=19', 'js/count.js?v=19', 'js/close.js?v=19', 'js/app.js?v=19', 'vendor/zxing.min.js?v=0.21.3', 'vendor/qrcode.js?v=1.5.2',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
 var NET_WAIT = 3500;
 self.addEventListener('install', function (e) {
