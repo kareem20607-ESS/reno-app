@@ -580,6 +580,23 @@ body:has(.done-foot) .toast { bottom: calc(var(--sab) + 158px); }
 .rc-th2 { margin-top: 2mm; }
 .day .kpis { margin: 0; }
 .day-note { text-align: center; }
+/* تتبّع الأونلاين والعملاء */
+.track .chips { margin-top: 2px; }
+.track .chip .num { opacity: .75; font-size: 12.5px; }
+.t-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; text-align: start; min-height: 64px; }
+.t-row.late { border-color: var(--red); box-shadow: inset 3px 0 0 var(--red); }
+.t-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.t-main b { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-main small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.t-main small.t-late { color: var(--red); font-weight: 700; }
+.t-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.t-side b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.track .kpi .k-sub .num { font-size: inherit; }
+.c-name { margin: 0; font-size: 18px; font-weight: 800; color: var(--ink); }
+.c-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.c-acts .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; font-size: 14px; text-decoration: none; }
+.c-acts .ic { width: 18px; height: 18px; }
+.c-h { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
 
 #receipt { display: none; }
 .rc { width: 72mm; margin: 0 auto; padding: 2mm 1.5mm 6mm; background: #fff; color: #000; font-family: var(--font); font-size: 12.5px; line-height: 1.5; direction: rtl; }

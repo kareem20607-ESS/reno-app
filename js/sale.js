@@ -470,5 +470,10 @@
   /* ---------- التشغيل ---------- */
   prune();
   setTimeout(function () { loadMeta(); flush(); checkMoved(); }, 1500);
-  R.sale = { outbox: function () { return outbox; }, flush: flush };
+  /* من ملف العميلة: «بيع لها» بيكتب اسمها ورقمها في الفاتورة المفتوحة، إلا لو فيها عميلة تانية */
+  function setCustomer(name, phone) {
+    if (cart.phone && cart.phone !== phone && (cart.lines || []).length) return false;
+    cart.name = String(name || '').slice(0, 60); cart.phone = phone; saveCart(); return true;
+  }
+  R.sale = { outbox: function () { return outbox; }, flush: flush, setCustomer: setCustomer };
 });
