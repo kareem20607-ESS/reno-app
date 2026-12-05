@@ -177,7 +177,7 @@
     S.loading = true; S.netErr = false; if (!S.data) render();
     var t0 = performance.now(), ac = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ac) { try { ac.abort(); } catch (e) { } } }, 25000);
-    fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'bootstrap', idToken: S.token }), signal: ac ? ac.signal : undefined })
+    return fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'bootstrap', idToken: S.token }), signal: ac ? ac.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: 'server' }; }); }, function () { return null; })
       .then(function (d) {
         clearTimeout(timer); S.loading = false;
@@ -240,7 +240,7 @@
     else if (S.offline) { cls += ' off'; st = 'حالة المزامنة وقت آخر تحديث'; ss = (sy.ok ? 'كانت شغّالة' : 'كان فيها مشكلة') + ' · آخر نبضة ' + timeAr(new Date(sy.last)); }
     else if (sy.ok) { st = 'المزامنة شغّالة'; ss = 'آخر تحديث ' + timeAr(new Date(sy.last)) + ' – متصل بشوبيفاي'; }
     else { cls += ' bad'; st = 'فيه مشكلة في المزامنة'; ss = 'آخر نبضة ' + timeAr(new Date(sy.last)); }
-    var tiles = [['sale', 'بيع جديد', IC.cart], ['catalog', 'الكتالوج', IC.grid], ['soon', 'جرد مخزون', IC.box], ['soon', 'المشتريات', IC.truck], ['soon', 'تسليم خامات', IC.scissors], ['soon', 'التقارير', IC.chart]];
+    var tiles = [['sale', 'بيع جديد', IC.cart], ['catalog', 'الكتالوج', IC.grid], ['count', 'جرد مخزون', IC.box], ['soon', 'المشتريات', IC.truck], ['soon', 'تسليم خامات', IC.scissors], ['soon', 'التقارير', IC.chart]];
     return head({ brand: true, right: { act: 'search', label: 'بحث', icon: IC.search } }) +
       '<main class="view">' + strip() +
       '<section class="hello"><div><h2>أهلاً ' + esc(name) + '</h2><p>' + dateAr(now) + '</p></div><div class="avatar" aria-hidden="true">' + esc((name || 'ر').charAt(0)) + '</div></section>' +

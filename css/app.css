@@ -634,3 +634,16 @@ body:has(.done-foot) .toast { bottom: calc(var(--sab) + 158px); }
   html.printing body > :not(#receipt) { display: none !important; }
   html.printing #receipt { display: block; }
 }
+
+/* جرد المخزون */
+.count .k-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.count .inv-line { align-items: center; }
+.count .inv-line > .stepper { flex: none; flex-direction: row; gap: 0; }
+.count .k-line > div:first-child { min-width: 0; flex: 1; }
+.count .k-line.k-done { opacity: .75; }
+.count .k-line.k-changed { background: #fff7e6; border-radius: 12px; }
+.count .k-up { color: var(--green); }
+.count .k-down { color: var(--red); }
+.count .k-warn { display: block; font-size: 12px; color: var(--red); }
+.count .k-del { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
+.count .k-n { width: 52px; text-align: center; }
