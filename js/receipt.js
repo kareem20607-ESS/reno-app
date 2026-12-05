@@ -1,0 +1,103 @@
+/* إيصال الطباعة الحراري: ورق ٨٠ مم وعرض الطباعة ٧٢ مم.
+   بيتطبع من المتصفح عن طريق تعريف الطابعة، فالعربي بيطلع مرسوم سليم. بيانات المحل جاية من الشيت («الإعدادات»). */
+(window.RENO_EXT = window.RENO_EXT || []).push(function (R) {
+  'use strict';
+  var S = R.S, esc = R.esc;
+  /* الإيصال بأرقام 0-9: الصفر العربي نقطة صغيرة، ومع أرقام الفواتير والأسعار بيبقى صعب يتقري على الورق الحراري */
+  function num(n) { return Math.round(Number(n) || 0).toLocaleString('en-US'); }
+  function ar(v) { return String(v); }
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function shop() {
+    var s = (S.data && S.data.shop) || {};
+    return { name: s.name || 'RENO', tagline: s.tagline || '', address: s.address || '', phone: s.phone || '', instagram: s.instagram || '', facebook: s.facebook || '', site: s.site || '', policy: s.policy || '', footer: s.footer || '' };
+  }
+    function no(t) { t = String(t == null ? '' : t); return '<span class="rc-n" dir="ltr">' + esc(/[A-Za-z]/.test(t) ? t : ar(t)) + '</span>'; }
+  function dateAr(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear()); }
+  function timeAr(d) { var h = d.getHours(), m = d.getMinutes(); return '<span class="rc-n" dir="ltr">' + ar((h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m) + '</span> ' + (h < 12 ? 'ص' : 'م'); }
+  function dayToDate(day) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || '')); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; }
+  function size(b) { var it = S.byBarcode && S.byBarcode[String(b || '').toUpperCase()]; return it ? it.s : ''; }
+  function row(k, v, cls) { return '<div class="rc-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; }
+
+  /* فاتورة من قائمة الفواتير (الصف بعد ما invoices.js يقراه) */
+  function fromOrder(o) {
+    return {
+      no: o.inv || o.no, isInv: !!o.inv, ref: o.inv && o.shop ? o.no : '', date: dayToDate(o.day), time: null, channel: o.channel, seller: o.shop ? '' : o.seller, name: o.name, phone: o.phone,
+      lines: (o.lines || []).map(function (l) { return { name: String(l[1] || l[0] || ''), size: size(l[0]), qty: Number(l[2]) || 0, price: Number(l[3]) || 0, disc: Number(l[4]) || 0 }; }),
+      gross: o.gross, disc: o.disc, net: o.net, ship: o.ship, due: o.due, pay: o.pay, track: o.track,
+      state: o.cancelled ? 'ملغاة' : o.returned ? 'مرتجع' : o.payState === 'paid' ? 'مدفوعة' : o.status === 'مسلم' ? 'اتحصّلت عند الاستلام' : 'الدفع عند الاستلام'
+    };
+  }
+  /* بيع لسه خارج من شاشة الدفع (عنصر طابور الإرسال) */
+  function fromSale(e) {
+    var op = e.op || {}, gross = 0;
+    var lines = (op.lines || []).map(function (l) {
+      var it = S.byBarcode && S.byBarcode[String(l.b).toUpperCase()]; gross += l.q * l.p;
+      return { name: it ? it.n : l.b, size: it ? it.s : '', qty: l.q, price: l.p, disc: 0 };
+    });
+    var disc = Number(op.discount) || 0, net = gross - disc, at = new Date(e.at || Date.now());
+    return {
+      no: e.orderNo || '', isInv: false, ref: '', pending: !e.orderNo, date: at, time: at, channel: op.channel, seller: e.seller || '', name: op.name || '', phone: op.phone || '',
+      lines: lines, gross: gross, disc: disc, net: net, ship: 0, due: net, pay: op.pay, track: '', state: 'مدفوعة',
+      paid: e.change > 0 ? net + e.change : 0, change: e.change > 0 ? e.change : 0
+    };
+  }
+
+  function html(m) {
+    var s = shop(), head = '', body = '', sums = '', foot = '';
+    head += '<h1 class="rc-name">' + esc(s.name) + '</h1>';
+    if (s.tagline) head += '<p class="rc-tag">' + esc(s.tagline) + '</p>';
+    if (s.address) head += '<p class="rc-addr">' + esc(s.address) + '</p>';
+    if (s.phone) head += '<p class="rc-addr">ت: <span class="rc-n" dir="ltr">' + esc(ar(s.phone)) + '</span></p>';
+
+    var meta = '';
+    meta += row(m.pending ? 'إيصال مؤقت' : m.isInv ? 'فاتورة رقم' : 'طلب رقم', m.pending ? 'قيد التسجيل' : no(m.no), 'big');
+    if (m.ref) meta += row('رقم الطلب في المتجر', no(m.ref));
+    if (m.date) meta += row('التاريخ', dateAr(m.date) + (m.time ? '، ' + timeAr(m.time) : ''));
+    if (m.channel) meta += row('القناة', esc(m.channel));
+    if (m.seller) meta += row('البائعة', esc(m.seller));
+    if (m.name) meta += row('العميلة', esc(m.name));
+    if (m.phone) meta += row('الموبايل', '<span class="rc-n" dir="ltr">' + esc(ar(m.phone)) + '</span>');
+    if (m.track) meta += row('بوليصة الشحن', no(m.track));
+
+    var pieces = 0;
+    body += '<div class="rc-th"><span>الصنف</span><span>الإجمالي</span></div>';
+    m.lines.forEach(function (l) {
+      pieces += l.qty;
+      var total = l.qty * l.price - l.disc;
+      body += '<div class="rc-line"><div><b>' + esc(l.name) + '</b><span>' + (l.size ? 'مقاس <span class="rc-n" dir="ltr">' + esc(l.size) + '</span>، ' : '') + num(l.qty) + ' × ' + num(l.price) + (l.disc ? '، خصم ' + num(l.disc) : '') + '</span></div><b>' + num(total) + '</b></div>';
+    });
+    if (!m.lines.length) body += '<p class="rc-none">تفاصيل الأصناف مش متاحة.</p>';
+
+    sums += row('عدد القطع', num(pieces));
+    if (m.disc || m.ship) sums += row('الإجمالي', num(m.gross));
+    if (m.disc) sums += row('الخصم', '<span class="rc-n" dir="ltr">−' + num(m.disc) + '</span>');
+    if (m.ship) sums += row('الشحن', num(m.ship));
+    sums += row('المطلوب', num(m.due) + ' ج.م', 'total');
+    if (m.pay) sums += row('طريقة الدفع', esc(m.pay === 'COD' ? 'عند الاستلام' : m.pay));
+    if (m.paid) sums += row('المدفوع', num(m.paid)) + row('الباقي للعميلة', num(m.change));
+    if (m.state) sums += row('الحالة', esc(m.state));
+
+    if (s.policy) foot += '<p class="rc-policy">' + esc(s.policy) + '</p>';
+    if (s.footer) foot += '<p class="rc-thanks">' + esc(s.footer) + '</p>';
+    var links = [s.site, s.instagram ? '@' + s.instagram : ''].filter(Boolean).map(function (t) { return '<span class="rc-n" dir="ltr">' + esc(t) + '</span>'; }).join(' · ');
+    if (links) foot += '<p class="rc-links">' + links + '</p>';
+
+    return '<div class="rc"><header class="rc-head">' + head + '</header><div class="rc-sec">' + meta + '</div><div class="rc-sec">' + body + '</div><div class="rc-sec">' + sums + '</div><footer class="rc-foot">' + foot + '</footer></div>';
+  }
+
+  function print(m) {
+    var box = document.getElementById('receipt');
+    if (!box) { box = document.createElement('section'); box.id = 'receipt'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
+    box.innerHTML = html(m);
+    var root = document.documentElement;
+    var done = function () { root.classList.remove('printing'); window.removeEventListener('afterprint', done); };
+    root.classList.add('printing');
+    window.addEventListener('afterprint', done);
+    /* الخطوط محمّلة من أول فتح؛ بنستنى لفّة رسم واحدة عشان الإيصال يتبني قبل نافذة الطباعة */
+    var go = function () { try { window.print(); } catch (e) { done(); R.toast('الطباعة مش متاحة على الجهاز ده.'); } };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 30); }); else setTimeout(go, 30);
+  }
+
+  R.receipt = { print: print, html: html, fromOrder: fromOrder, fromSale: fromSale };
+});

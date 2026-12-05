@@ -308,7 +308,7 @@
       '<section class="card done-card"><h2>' + (sent ? 'اتسجّلت في المنظومة' : 'حالة التسجيل') + '</h2><div class="done-steps">' +
       step(sent, 'الفاتورة') + step(sent && moved, 'المبيعات') + step(sent && moved, 'المخزون') + step(sent && moved, 'القيد') + '</div>' +
       '<p>' + R.whenAr(e.at) + (e.seller ? '، البائعة ' + esc(e.seller) : '') + (sent && !moved ? '. المخزون والقيد بيتحدّثوا خلال دقايق.' : '') + (e.flagged ? ' اتسجّلت بتنبيه للمدير.' : '') + '</p></section></main>' +
-      '<div class="done-foot"><div class="done-two"><button class="btn outline" data-act="s-soon">' + IX.printer + 'طباعة الإيصال</button><button class="btn outline" data-act="s-soon">' + IX.chat + 'رسالة واتساب</button></div>' +
+      '<div class="done-foot"><div class="done-two"><button class="btn outline" data-act="s-print">' + IX.printer + 'طباعة الإيصال</button><button class="btn outline" data-act="s-soon">' + IX.chat + 'رسالة واتساب</button></div>' +
       (bad ? '<button class="btn big wide" data-act="s-restore" data-key="' + e.key + '">رجّعيها للسلة</button>' : '<button class="btn big wide" data-act="s-new">فاتورة جديدة</button>') + '</div>';
   }
 
@@ -365,7 +365,53 @@
   };
   A['s-payway'] = function (b) { cart.pay = b.getAttribute('data-p'); cart.recv = null; saveCart(); R.render(); };
   A['s-recv'] = function (b) { cart.recv = Number(b.getAttribute('data-v')); saveCart(); R.render(); };
-  A['s-soon'] = function () { R.toast('الإيصال ورسالة الواتساب هييجوا في مرحلة المستندات.'); };
+  A['s-soon'] = function () { R.toast('رسالة الواتساب هتيجي في مرحلة المستندات.'); };
+  A['s-print'] = function () { var e = entry(ui.lastKey); if (e) R.receipt.print(R.receipt.fromSale(e)); };
+
+  /* ---------- قارئ الباركود اللي بسلك ----------
+     بيكتب الباركود زي الكيبورد بسرعة ويختم بـ Enter. بنقرا الزرار نفسه (code) مش الحرف، عشان لو لغة الكيبورد عربي. */
+  var wedge = { buf: '', last: 0, el: null, val: '' };
+  var WEDGE_GAP = 80, WEDGE_MIN = 6;
+  function wedgeChar(e) {
+    var c = e.code || '';
+    if (/^Key[A-Z]$/.test(c)) return c.slice(3);
+    if (/^(Digit|Numpad)\d$/.test(c)) return c.slice(-1);
+    return '';
+  }
+  function scanned(code) {
+    var it = item(code);
+    if (!it) return R.toast('الباركود ' + code + ' مش موجود في الأصناف.');
+    var msg = addOne(it.b); if (msg) return R.toast(msg);
+    ui.added = 'اتضاف للسلة: ' + ltr(it.b) + '، مقاس ' + ltr(it.s);
+    if (cur() === 'add' && $('#s-list')) { $('#s-status').innerHTML = addStatus(); $('#s-list').innerHTML = addList(); $('#s-foot').innerHTML = addFoot(); }
+    else {
+      var keep = {}; ['c-name', 'c-phone', 'd-val'].forEach(function (id) { var x = document.getElementById(id); if (x) keep[id] = x.value; });
+      R.render();
+      Object.keys(keep).forEach(function (id) { var x = document.getElementById(id); if (x) x.value = keep[id]; });
+    }
+    R.toast('اتضاف: ' + it.n + '، مقاس ' + it.s + ' (' + piecesAr(totals().pieces) + ' في السلة)');
+  }
+  document.addEventListener('keydown', function (e) {
+    var v = cur(); if (v !== 'cart' && v !== 'add') return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    var now = Date.now();
+    if (e.key === 'Enter') {
+      var code = wedge.buf, fast = code.length >= WEDGE_MIN && now - wedge.last <= WEDGE_GAP;
+      wedge.buf = '';
+      if (!fast || !/^[A-Z]{2}\d{6}$/.test(code)) return;
+      e.preventDefault(); e.stopPropagation();
+      if (wedge.el && document.contains(wedge.el)) { wedge.el.value = wedge.val; wedge.el.dispatchEvent(new Event('input', { bubbles: true })); }
+      scanned(code);
+      return;
+    }
+    var ch = wedgeChar(e);
+    if (!ch) { wedge.buf = ''; return; }
+    if (now - wedge.last > WEDGE_GAP || !wedge.buf) {
+      wedge.buf = '';
+      var a = document.activeElement; wedge.el = a && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? a : null; wedge.val = wedge.el ? wedge.el.value : '';
+    }
+    wedge.buf += ch; wedge.last = now;
+  }, true);
   A['s-new'] = function () { ui.lastKey = ''; R.store('reno_last_sale', null); R.go('sale'); };
   A['s-flush'] = function () {
     if (R.LIVE && navigator.onLine === false) return R.toast('لسه مفيش اتصال بالنت.');

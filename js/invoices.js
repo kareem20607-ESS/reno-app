@@ -11,7 +11,7 @@
     bank: ic('<path d="M4 9l8-5 8 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>'), lock: ic('<path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3"/>'),
     user: ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>'), phone: ic('<path d="M6 4h3l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z"/>'),
     chat: ic('<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'), cash: ic('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>'),
-    pdf: ic('<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), check: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', ' style="stroke-width:3"'), clear: ic('<path d="M6 6l12 12M18 6L6 18"/>')
+    pdf: ic('<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'), printer: ic('<path d="M7 8V4h10v4M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/>'), x: ic('<path d="M6 6l12 12M18 6L6 18"/>'), check: ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>', ' style="stroke-width:3"'), clear: ic('<path d="M6 6l12 12M18 6L6 18"/>')
   };
   var CANCEL = 'ملغي', RETURNED = 'مرتجع', DONE = 'مسلم', COD = 'COD', SHOWROOM = 'معرض', ONLINE = 'أونلاين';
   var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -207,7 +207,7 @@
       '<div class="tot"><span>' + (o.cancelled || o.returned ? 'قيمة الفاتورة' : 'المطلوب') + '</span><span>' + egp(o.due) + '</span></div></section>' +
       payments(o) +
       (extra ? '<section class="card inv-box"><h2>ملاحظات</h2><p class="inv-note">' + esc(extra) + '</p></section>' : '') +
-      '<div class="inv-acts"><button data-act="i-soon" data-what="collect">' + IX.cash + 'تحصيل دفعة</button><button data-act="i-soon" data-what="pdf">' + IX.pdf + 'فاتورة PDF</button>' +
+      '<div class="inv-acts"><button data-act="i-soon" data-what="collect">' + IX.cash + 'تحصيل دفعة</button><button data-act="i-print">' + IX.printer + 'طباعة الإيصال</button>' +
       '<button data-act="i-soon" data-what="msgs">' + IX.chat + 'رسائل واتساب</button><button class="red" data-act="i-soon" data-what="' + (o.shop ? 'cancel-shop' : 'cancel') + '">' + IX.x + 'إلغاء الفاتورة</button></div></main>';
   }
 
@@ -227,6 +227,11 @@
   A['i-filter'] = function (b) { ui.f = b.getAttribute('data-f'); R.render(); };
   A['i-search'] = function () { ui.search = !ui.search; if (!ui.search) ui.q = ''; R.render(); var q = $('#i-q'); if (q) q.focus(); };
   A['i-clear'] = function () { ui.q = ''; var q = $('#i-q'); if (q) { q.value = ''; q.focus(); } var l = $('#i-list'); if (l) l.innerHTML = listHtml(); };
+  A['i-print'] = function () {
+    var id = decodeURIComponent(location.hash.replace(/^#\/?inv\/?/, '')), o = find(id);
+    if (!o) return R.toast('الفاتورة دي مش في القائمة.');
+    R.receipt.print(R.receipt.fromOrder(o));
+  };
   A['i-soon'] = function (b) { R.toast(SOON[b.getAttribute('data-what')] || 'الخطوة دي في مرحلتها.'); };
   R.inputs.push(function (ev) {
     if (ev.target.id !== 'i-q') return false;
