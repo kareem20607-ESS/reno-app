@@ -107,10 +107,32 @@
     return '<div class="rc"><header class="rc-head">' + head + '</header><div class="rc-sec">' + meta + '</div><div class="rc-sec">' + body + '</div><div class="rc-sec">' + sums + '</div><footer class="rc-foot">' + foot + '</footer></div>';
   }
 
-  function print(m) {
+  /* إيصال استبدال / مرتجع: اللي رجع، البديل، والفرق */
+  function htmlReturn(m) {
+    var s = shop(), head = '<h1 class="rc-name">' + esc(s.name) + '</h1>', meta = '', body = '', sums = '', foot = '', diff = m.repTotal - m.refund;
+    if (s.tagline) head += '<p class="rc-tag' + (/[\u0600-\u06FF]/.test(s.tagline) ? '' : ' en') + '">' + esc(s.tagline) + '</p>';
+    meta += row('إيصال ' + esc(m.type), no(m.rt), 'big') + row('عن فاتورة', no(m.inv));
+    var d = dayToDate(m.day); if (d) meta += row('التاريخ', dateAr(d));
+    if (m.seller) meta += row('سجّله', esc(m.seller));
+    if (m.name) meta += row('العميلة', esc(m.name));
+    var line = function (l, total) { return '<div class="rc-line"><div><b>' + esc(l.name) + '</b><span>' + (l.size ? '<span class="rc-i">مقاس <span class="rc-n" dir="ltr">' + esc(l.size) + '</span></span>، ' : '') + '<span class="rc-i">' + num(l.qty) + ' قطعة</span></span></div><b>' + num(total) + '</b></div>'; };
+    body += '<div class="rc-th"><span>اللي رجع</span><span>القيمة</span></div>' + m.back.map(function (l) { return line(l, l.value); }).join('');
+    if (m.rep.length) body += '<div class="rc-th rc-th2"><span>البديل</span><span>الإجمالي</span></div>' + m.rep.map(function (l) { return line(l, l.qty * l.price); }).join('');
+    sums += row('قيمة اللي رجع', num(m.refund));
+    if (m.rep.length) sums += row('قيمة البديل', num(m.repTotal)) + row(diff > 0 ? 'دفعت العميلة الفرق' : diff < 0 ? 'رجع للعميلة الفرق' : 'الفرق', diff ? num(Math.abs(diff)) + ' ج.م' : 'مفيش فرق', 'total');
+    else sums += row('رجع للعميلة', num(m.refund) + ' ج.م', 'total') + row('طريقة الاسترداد', m.method === 'كاش' ? 'كاش' : 'على الحساب البنكي');
+    if (s.policy) foot += '<p class="rc-policy">' + esc(s.policy) + '</p>';
+    if (s.footer) foot += '<p class="rc-thanks">' + esc(s.footer) + '</p>';
+    var qr = qrSvg(siteUrl(s.site)), site = s.site ? '<p class="rc-site"><span class="rc-n" dir="ltr">' + esc(s.site) + '</span></p>' : '';
+    if (qr) foot += '<div class="rc-qrbox">' + qr + site + '</div>'; else foot += site;
+    return '<div class="rc"><header class="rc-head">' + head + '</header><div class="rc-sec">' + meta + '</div><div class="rc-sec">' + body + '</div><div class="rc-sec">' + sums + '</div><footer class="rc-foot">' + foot + '</footer></div>';
+  }
+  function printReturn(m) { show(htmlReturn(m)); }
+  function print(m) { show(html(m)); }
+  function show(inner) {
     var box = document.getElementById('receipt');
     if (!box) { box = document.createElement('section'); box.id = 'receipt'; box.setAttribute('aria-hidden', 'true'); document.body.appendChild(box); }
-    box.innerHTML = html(m);
+    box.innerHTML = inner;
     var root = document.documentElement;
     var done = function () { root.classList.remove('printing'); window.removeEventListener('afterprint', done); };
     root.classList.add('printing');
@@ -120,5 +142,5 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 30); }); else setTimeout(go, 30);
   }
 
-  R.receipt = { print: print, html: html, fromOrder: fromOrder, fromSale: fromSale };
+  R.receipt = { print: print, html: html, fromOrder: fromOrder, fromSale: fromSale, printReturn: printReturn, htmlReturn: htmlReturn };
 });

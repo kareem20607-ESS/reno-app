@@ -30,7 +30,7 @@
   function loadMeta() {
     if (!R.LIVE || !CFG.WRITE_URL || !S.token) return;
     R.post(CFG.WRITE_URL, { action: 'meta', idToken: S.token }).then(function (d) {
-      if (d && d.ok) R.store('reno_meta', { role: d.user && d.user.role, discountMax: d.discountMax, channels: d.channels, pays: d.pays, at: Date.now() });
+      if (d && d.ok) R.store('reno_meta', { role: d.user && d.user.role, discountMax: d.discountMax, channels: d.channels, pays: d.pays, returns: d.returns, at: Date.now() });
     });
   }
 

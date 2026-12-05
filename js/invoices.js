@@ -205,10 +205,11 @@
       '<section class="card inv-box"><h2>الأصناف، ' + pieces(n) + '</h2>' + (lines || '<p class="inv-none">سطور الفاتورة لسه ما وصلتش.</p>') + '</section>' +
       '<section class="card inv-sums">' + sum('الإجمالي قبل الخصم', egp(o.gross)) + (o.disc ? sum('الخصم', egp(o.disc), 'gold') : '') + sum('الصافي', egp(o.net)) + (o.ship ? sum('رسوم الشحن', egp(o.ship)) : '') +
       '<div class="tot"><span>' + (o.cancelled || o.returned ? 'قيمة الفاتورة' : 'المطلوب') + '</span><span>' + egp(o.due) + '</span></div></section>' +
-      payments(o) +
+      payments(o) + (R.ret ? R.ret.section(o) : '') +
       (extra ? '<section class="card inv-box"><h2>ملاحظات</h2><p class="inv-note">' + esc(extra) + '</p></section>' : '') +
       '<div class="inv-acts"><button data-act="i-soon" data-what="collect">' + IX.cash + 'تحصيل دفعة</button><button data-act="i-print">' + IX.printer + 'طباعة الإيصال</button>' +
-      '<button data-act="i-soon" data-what="msgs">' + IX.chat + 'رسائل واتساب</button><button class="red" data-act="i-soon" data-what="' + (o.shop ? 'cancel-shop' : 'cancel') + '">' + IX.x + 'إلغاء الفاتورة</button></div></main>';
+      '<button data-act="i-soon" data-what="msgs">' + IX.chat + 'رسائل واتساب</button>' +
+      ((R.ret && R.ret.buttons(o)) || '<button class="red" data-act="i-soon" data-what="' + (o.shop ? 'cancel-shop' : 'cancel') + '">' + IX.x + 'إلغاء الفاتورة</button>') + '</div></main>';
   }
 
   R.views.inv = function (r) { return r.sub ? viewOne(decodeURIComponent(r.sub)) : viewList(); };
@@ -220,7 +221,7 @@
     collect: 'تحصيل الدفعات والعربون هييجي مع جدول الدفعات.',
     pdf: 'فاتورة PDF هتيجي في مرحلة المستندات.',
     msgs: 'رسائل الواتساب الجاهزة هتيجي في مرحلة المستندات. زر الواتساب جنب اسم العميلة بيفتح محادثتها.',
-    cancel: 'إلغاء الفاتورة من التطبيق هييجي في مرحلة الإلغاء والمرتجع.',
+    cancel: 'الفاتورة دي مفيهاش قطع تترجّع: ملغاة، أو كل قطعها رجعت، أو مش من المعرض.',
     'cancel-shop': 'طلب المتجر بيتلغي من شوبيفاي، وحالته بتتحدّث هنا لوحدها.'
   };
   A['i-open'] = function (b) { ui.y = window.scrollY || 0; ui.back = true; R.go('inv/' + encodeURIComponent(b.getAttribute('data-id'))); };

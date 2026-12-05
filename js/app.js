@@ -248,7 +248,7 @@
       '<div class="card kpi"><span class="k-label">مبيعات اليوم</span><span class="k-val num">' + num(t) + '</span>' + sub + '</div>' +
       '<div class="card kpi"><span class="k-label">عدد الأصناف</span><span class="k-val num">' + num(k.activeItems != null ? k.activeItems : (d.items || []).length) + '</span><span class="k-sub">صنف نشط</span></div>' +
       '<div class="card kpi"><span class="k-label">تحت الحد</span><span class="k-val gold num">' + num(k.lowStock || 0) + '</span><span class="k-sub">تحتاج طلب</span></div>' +
-      '</section>' +
+      '</section>' + (R.homeExtra ? R.homeExtra() : '') +
       '<h3 class="sec-title">اختصارات سريعة</h3>' +
       '<section class="tiles">' + tiles.map(function (x) {
         return '<button class="card tile" data-act="tile" data-to="' + x[0] + '"><span class="t-ic">' + x[2] + '</span><span>' + x[1] + '</span></button>';
