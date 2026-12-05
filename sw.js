@@ -1,12 +1,12 @@
 /* عامل الخدمة: بيخلّي التطبيق يفتح من غير نت.
    - الملفات اللي ليها رقم نسخة (?v=) والخطوط والأيقونات: من المحفوظ أولًا (ما بتتغيّرش من غير رقم جديد).
    - الصفحة نفسها: من الشبكة أولًا عشان التحديث يوصل فورًا، ولو الشبكة اتأخرت أو وقعت نرجع للمحفوظ. */
-var CACHE = 'reno-shell-v11';
-var SHELL = ['./', 'index.html', 'css/app.css?v=11', 'css/fonts.css?v=11',
+var CACHE = 'reno-shell-v12';
+var SHELL = ['./', 'index.html', 'css/app.css?v=12', 'css/fonts.css?v=12',
   'fonts/tajawal-arabic-400-normal.woff2', 'fonts/tajawal-arabic-500-normal.woff2', 'fonts/tajawal-arabic-700-normal.woff2', 'fonts/tajawal-arabic-800-normal.woff2',
   'fonts/tajawal-latin-400-normal.woff2', 'fonts/tajawal-latin-500-normal.woff2', 'fonts/tajawal-latin-700-normal.woff2', 'fonts/tajawal-latin-800-normal.woff2',
   'fonts/playfair-display-latin-700-normal.woff2',
-  'js/config.js?v=11', 'js/sample.js?v=11', 'js/icons.js?v=11', 'js/pages.js?v=11', 'js/sale.js?v=11', 'js/invoices.js?v=11', 'js/receipt.js?v=11', 'js/app.js?v=11', 'vendor/zxing.min.js?v=0.21.3',
+  'js/config.js?v=12', 'js/sample.js?v=12', 'js/icons.js?v=12', 'js/pages.js?v=12', 'js/sale.js?v=12', 'js/invoices.js?v=12', 'js/receipt.js?v=12', 'js/app.js?v=12', 'vendor/zxing.min.js?v=0.21.3',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png'];
 var NET_WAIT = 3500;
 self.addEventListener('install', function (e) {

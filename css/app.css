@@ -557,6 +557,7 @@ body:has(.done-foot) .toast { bottom: calc(var(--sab) + 158px); }
 .rc-line > div b { display: block; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 .rc-line > div > span { display: block; font-size: 12px; }
 .rc-n { direction: ltr; unicode-bidi: bidi-override; }
+.rc-i { unicode-bidi: isolate; }
 .rc-line > b { flex: none; font-weight: 700; }
 .rc-none { text-align: center; }
 .rc-foot { border-top: 1.5px dashed #000; padding-top: 2.5mm; text-align: center; }

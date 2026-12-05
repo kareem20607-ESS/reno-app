@@ -65,7 +65,7 @@
     m.lines.forEach(function (l) {
       pieces += l.qty;
       var total = l.qty * l.price - l.disc;
-      body += '<div class="rc-line"><div><b>' + esc(l.name) + '</b><span>' + (l.size ? 'مقاس <span class="rc-n" dir="ltr">' + esc(l.size) + '</span>، ' : '') + num(l.qty) + ' × ' + num(l.price) + (l.disc ? '، خصم ' + num(l.disc) : '') + '</span></div><b>' + num(total) + '</b></div>';
+      body += '<div class="rc-line"><div><b>' + esc(l.name) + '</b><span>' + (l.size ? '<span class="rc-i">مقاس <span class="rc-n" dir="ltr">' + esc(l.size) + '</span></span>، ' : '') + '<span class="rc-i">' + num(l.qty) + ' × ' + num(l.price) + '</span>' + (l.disc ? '، خصم ' + num(l.disc) : '') + '</span></div><b>' + num(total) + '</b></div>';
     });
     if (!m.lines.length) body += '<p class="rc-none">تفاصيل الأصناف مش متاحة.</p>';
 
