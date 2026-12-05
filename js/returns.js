@@ -299,7 +299,7 @@
 
   /* ---------- اللي الفاتورة والرئيسية بيستخدموه ---------- */
   R.ret = {
-    can: can, forOrder: forOrder,
+    can: can, forOrder: forOrder, all: all,
     section: function (o) {
       var l = forOrder(o.no); if (!l.length) return '';
       return '<section class="card inv-box"><h2>الاستبدال والمرتجع</h2>' + l.map(function (q) {

@@ -141,7 +141,7 @@
       (ui.search ? '<label class="search tall">' + IX.search + '<input id="i-q" type="search" inputmode="search" autocomplete="off" placeholder="رقم الفاتورة أو البوليصة، الاسم، أو الموبايل" value="' + esc(ui.q) + '" aria-label="بحث في الفواتير"><button type="button" class="clear" data-act="i-clear" aria-label="مسح البحث">' + IX.clear + '</button></label>' : '') +
       '<div class="inv-kpis">' + kpi('مبيعات اليوم', '<span class="num">' + num(sales) + '</span> <small>ج.م</small>') + kpi('فواتير اليوم', '<span class="num">' + num(count) + '</span>') +
       kpi('قيد التحصيل', '<span class="num">' + num(info.collecting || 0) + '</span> <small>ج.م</small>', 'gold') + '</div>' +
-      '<div class="inv-two"><button data-act="i-soon" data-what="match">' + IX.bank + 'مطابقة تحويل</button><button data-act="i-soon" data-what="close">' + IX.lock + 'إقفال اليومية</button></div>' +
+      '<div class="inv-two"><button data-act="i-soon" data-what="match">' + IX.bank + 'مطابقة تحويل</button><button data-act="nav" data-to="day">' + IX.lock + 'ملخص اليوم</button></div>' +
       '<div class="inv-filters" role="group" aria-label="تصفية الفواتير">' + FILTERS.map(function (f) { return '<button data-act="i-filter" data-f="' + f[0] + '" aria-pressed="' + (ui.f === f[0]) + '"' + (ui.f === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>' +
       '<div id="i-list" class="inv-list">' + listHtml() + '</div></main>' + R.nav('');
   }
