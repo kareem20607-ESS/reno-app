@@ -12,11 +12,29 @@
     var s = (S.data && S.data.shop) || {};
     return { name: s.name || 'RENO', tagline: s.tagline || '', address: s.address || '', phone: s.phone || '', instagram: s.instagram || '', facebook: s.facebook || '', site: s.site || '', policy: s.policy || '', footer: s.footer || '' };
   }
-    function no(t) { t = String(t == null ? '' : t); return '<span class="rc-n" dir="ltr">' + esc(/[A-Za-z]/.test(t) ? t : ar(t)) + '</span>'; }
+  function no(t) { t = String(t == null ? '' : t); return '<span class="rc-n" dir="ltr">' + esc(/[A-Za-z]/.test(t) ? t : ar(t)) + '</span>'; }
   function dateAr(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear()); }
   function timeAr(d) { var h = d.getHours(), m = d.getMinutes(); return '<span class="rc-n" dir="ltr">' + ar((h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m) + '</span> ' + (h < 12 ? 'ص' : 'م'); }
   function dayToDate(day) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || '')); return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null; }
   function size(b) { var it = S.byBarcode && S.byBarcode[String(b || '').toUpperCase()]; return it ? it.s : ''; }
+  /* عنوان الموقع من الشيت ← رابط كامل للـQR. بيتقبل http/https بس، ومن غير مسافات، وبحد أقصى ١٢٠ حرف عشان الكود يفضل واسع ويتقري. */
+  function siteUrl(site) {
+    var u = String(site || '').trim();
+    if (!u) return '';
+    if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    return /^https?:\/\/[A-Za-z0-9][A-Za-z0-9.\-]*\.[A-Za-z]{2,}(?:[\/?#][!-~]*)?$/.test(u) && u.length <= 120 ? u : '';
+  }
+  /* QR مرسوم SVG (مربعات حادة) عشان يطلع نضيف على الطابعة الحرارية. لو المكتبة مش محمّلة بيرجع فاضي والإيصال يكمّل عادي. */
+  function qrSvg(text) {
+    if (!text || typeof window.qrcode !== 'function') return '';
+    try {
+      var q = window.qrcode(0, 'M'); q.addData(text); q.make();
+      var n = q.getModuleCount(), pad = 4, d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + pad) + ' ' + (r + pad) + 'h1v1h-1z';
+      var w = n + pad * 2;
+      return '<svg class="rc-qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + w + '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="' + w + '" height="' + w + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    } catch (e) { return ''; }
+  }
   function row(k, v, cls) { return '<div class="rc-row' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>'; }
 
   /* فاتورة من قائمة الفواتير (الصف بعد ما invoices.js يقراه) */
@@ -46,7 +64,7 @@
   function html(m) {
     var s = shop(), head = '', body = '', sums = '', foot = '';
     head += '<h1 class="rc-name">' + esc(s.name) + '</h1>';
-    if (s.tagline) head += '<p class="rc-tag">' + esc(s.tagline) + '</p>';
+    if (s.tagline) head += '<p class="rc-tag' + (/[\u0600-\u06FF]/.test(s.tagline) ? '' : ' en') + '">' + esc(s.tagline) + '</p>';
     if (s.address) head += '<p class="rc-addr">' + esc(s.address) + '</p>';
     if (s.phone) head += '<p class="rc-addr">ت: <span class="rc-n" dir="ltr">' + esc(ar(s.phone)) + '</span></p>';
 
@@ -80,6 +98,8 @@
 
     if (s.policy) foot += '<p class="rc-policy">' + esc(s.policy) + '</p>';
     if (s.footer) foot += '<p class="rc-thanks">' + esc(s.footer) + '</p>';
+    var qr = qrSvg(siteUrl(s.site));
+    if (qr) foot += '<div class="rc-qrbox">' + qr + '<p>امسحي الكود وزوري موقعنا</p></div>';
     var links = [s.site, s.instagram ? '@' + s.instagram : ''].filter(Boolean).map(function (t) { return '<span class="rc-n" dir="ltr">' + esc(t) + '</span>'; }).join(' · ');
     if (links) foot += '<p class="rc-links">' + links + '</p>';
 
