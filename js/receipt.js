@@ -10,7 +10,7 @@
 
   function shop() {
     var s = (S.data && S.data.shop) || {};
-    return { name: s.name || 'RENO', tagline: s.tagline || '', address: s.address || '', phone: s.phone || '', instagram: s.instagram || '', facebook: s.facebook || '', site: s.site || '', policy: s.policy || '', footer: s.footer || '' };
+    return { name: s.name || 'RENO', tagline: s.tagline || '', address: s.address || '', phone: s.phone || '', whatsapp: s.whatsapp || '', instagram: s.instagram || '', facebook: s.facebook || '', site: s.site || '', policy: s.policy || '', footer: s.footer || '' };
   }
   function no(t) { t = String(t == null ? '' : t); return '<span class="rc-n" dir="ltr">' + esc(/[A-Za-z]/.test(t) ? t : ar(t)) + '</span>'; }
   function dateAr(d) { return ar(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + ar(d.getFullYear()); }
@@ -67,6 +67,8 @@
     if (s.tagline) head += '<p class="rc-tag' + (/[\u0600-\u06FF]/.test(s.tagline) ? '' : ' en') + '">' + esc(s.tagline) + '</p>';
     if (s.address) head += '<p class="rc-addr">' + esc(s.address) + '</p>';
     if (s.phone) head += '<p class="rc-addr">ت: <span class="rc-n" dir="ltr">' + esc(ar(s.phone)) + '</span></p>';
+    /* رقم الواتساب بيتكتب باسمه؛ ولو هو نفس رقم التليفون ما بيتكررش */
+    if (s.whatsapp && s.whatsapp !== s.phone) head += '<p class="rc-addr">واتساب: <span class="rc-n" dir="ltr">' + esc(ar(s.whatsapp)) + '</span></p>';
 
     var meta = '';
     meta += row(m.pending ? 'إيصال مؤقت' : m.isInv ? 'فاتورة رقم' : 'طلب رقم', m.pending ? 'قيد التسجيل' : no(m.no), 'big');
@@ -98,10 +100,9 @@
 
     if (s.policy) foot += '<p class="rc-policy">' + esc(s.policy) + '</p>';
     if (s.footer) foot += '<p class="rc-thanks">' + esc(s.footer) + '</p>';
-    var qr = qrSvg(siteUrl(s.site));
-    if (qr) foot += '<div class="rc-qrbox">' + qr + '<p>امسحي الكود وزوري موقعنا</p></div>';
-    var links = [s.site, s.instagram ? '@' + s.instagram : ''].filter(Boolean).map(function (t) { return '<span class="rc-n" dir="ltr">' + esc(t) + '</span>'; }).join(' · ');
-    if (links) foot += '<p class="rc-links">' + links + '</p>';
+    /* آخر الإيصال: QR الموقع وتحته عنوان الموقع بس */
+    var qr = qrSvg(siteUrl(s.site)), site = s.site ? '<p class="rc-site"><span class="rc-n" dir="ltr">' + esc(s.site) + '</span></p>' : '';
+    if (qr) foot += '<div class="rc-qrbox">' + qr + site + '</div>'; else foot += site;
 
     return '<div class="rc"><header class="rc-head">' + head + '</header><div class="rc-sec">' + meta + '</div><div class="rc-sec">' + body + '</div><div class="rc-sec">' + sums + '</div><footer class="rc-foot">' + foot + '</footer></div>';
   }
